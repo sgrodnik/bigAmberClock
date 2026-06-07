@@ -66,7 +66,7 @@
     </style>
 </head>
 <body>
-    <div id="clock" onclick="toggleFullscreen()">23:45</div>
+    <div id="clock" onclick="toggleFullscreen()">0000</div>
     
     <div class="controls top-right">
         <button onclick="changeSize(2)">+</button>
@@ -100,6 +100,15 @@
             text: '#000000',
             pos: 0
         };
+
+        function updateTime() {
+            const now = new Date();
+            const h = String(now.getHours()).padStart(2, '0');
+            const m = String(now.getMinutes()).padStart(2, '0');
+            clock.textContent = h + m;
+        }
+
+        // ... rest of the script ...
 
         // Ensure all properties exist even if loading from an older version
         if (settings.size === undefined) settings.size = 48;
@@ -143,6 +152,8 @@
         }
 
         applySettings();
+        updateTime();
+        setInterval(updateTime, 1000);
     </script>
 
 </body>
