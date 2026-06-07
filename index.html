@@ -16,10 +16,11 @@
             color: #000;
         }
         #clock {
-            transform: rotate(-90deg);
+            transform: rotate(-90deg) translateX(var(--pos-offset, 0px));
             font-size: 48px;
-            transition: font-size 0.1s;
+            transition: font-size 0.1s, transform 0.1s;
             user-select: none;
+            cursor: pointer;
         }
         .controls {
             position: fixed;
@@ -34,6 +35,10 @@
         .bottom-left {
             bottom: 10px;
             left: 10px;
+        }
+        .bottom-right {
+            bottom: 10px;
+            right: 10px;
         }
         button {
             opacity: 0.3;
@@ -68,12 +73,17 @@
         <button onclick="changeSize(-2)">-</button>
     </div>
 
+    <div class="controls bottom-right">
+        <button onclick="changePos(-20)">↑</button>
+        <button onclick="changePos(20)">↓</button>
+    </div>
+
     <div class="controls bottom-left">
         <label title="Background Color">
-            <input type="color" id="bgInput" oninput="updateColor('bg', this.value)">
+            <input type="color" id="bgInput" onchange="updateColor('bg', this.value)">
         </label>
         <label title="Text Color">
-            <input type="color" id="textInput" oninput="updateColor('text', this.value)">
+            <input type="color" id="textInput" onchange="updateColor('text', this.value)">
         </label>
     </div>
 
@@ -83,14 +93,23 @@
         const bgInput = document.getElementById('bgInput');
         const textInput = document.getElementById('textInput');
 
-        let settings = JSON.parse(localStorage.getItem('clockSettings')) || {
+        let saved = localStorage.getItem('clockSettings');
+        let settings = saved ? JSON.parse(saved) : {
             size: 48,
             bg: '#ffffff',
-            text: '#000000'
+            text: '#000000',
+            pos: 0
         };
+
+        // Ensure all properties exist even if loading from an older version
+        if (settings.size === undefined) settings.size = 48;
+        if (settings.bg === undefined) settings.bg = '#ffffff';
+        if (settings.text === undefined) settings.text = '#000000';
+        if (settings.pos === undefined) settings.pos = 0;
 
         function applySettings() {
             clock.style.fontSize = settings.size + 'px';
+            clock.style.setProperty('--pos-offset', settings.pos + 'px');
             body.style.backgroundColor = settings.bg;
             body.style.color = settings.text;
             bgInput.value = settings.bg;
@@ -103,6 +122,11 @@
             applySettings();
         }
 
+        function changePos(delta) {
+            settings.pos += delta;
+            applySettings();
+        }
+
         function updateColor(type, value) {
             settings[type] = value;
             applySettings();
@@ -111,7 +135,7 @@
         function toggleFullscreen() {
             if (!document.fullscreenElement) {
                 document.documentElement.requestFullscreen().catch(err => {
-                    console.error(`Error attempting to enable full-screen mode: ${err.message}`);
+                    console.error(`Error: ${err.message}`);
                 });
             } else {
                 document.exitFullscreen();
@@ -120,5 +144,6 @@
 
         applySettings();
     </script>
+
 </body>
 </html>
