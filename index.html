@@ -21,6 +21,7 @@
             transition: font-size 0.1s, transform 0.1s;
             user-select: none;
             cursor: pointer;
+            white-space: nowrap;
         }
         .controls {
             position: fixed;
@@ -63,10 +64,19 @@
         input[type="color"]:hover {
             opacity: 1;
         }
+        .sep {
+            display: inline-block;
+            width: 2px;
+            height: 0.8em;
+            background: currentColor;
+            opacity: 0.15;
+            margin: 0;
+            vertical-align: middle;
+        }
     </style>
 </head>
 <body>
-    <div id="clock" onclick="toggleFullscreen()">0000</div>
+    <div id="clock" onclick="toggleFullscreen()">00<span class="sep">|</span>00</div>
     
     <div class="controls top-right">
         <button onclick="changeSize(2)">+</button>
@@ -105,7 +115,7 @@
             const now = new Date();
             const h = String(now.getHours()).padStart(2, '0');
             const m = String(now.getMinutes()).padStart(2, '0');
-            clock.textContent = h + m;
+            clock.innerHTML = h + '<span class="sep"></span>' + m;
         }
 
         // ... rest of the script ...
