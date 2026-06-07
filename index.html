@@ -11,13 +11,104 @@
             align-items: center;
             height: 100vh;
             margin: 0;
+            overflow: hidden;
+            background: #fff;
+            color: #000;
         }
-        div {
-            transform: rotate(90deg);
+        #clock {
+            transform: rotate(-90deg);
+            font-size: 48px;
+            transition: font-size 0.1s;
+            user-select: none;
+        }
+        .controls {
+            position: fixed;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        .top-right {
+            top: 10px;
+            right: 10px;
+        }
+        .bottom-left {
+            bottom: 10px;
+            left: 10px;
+        }
+        button {
+            opacity: 0.1;
+            border: 1px solid currentColor;
+            background: none;
+            color: inherit;
+            cursor: pointer;
+            padding: 5px;
+            font-size: 12px;
+        }
+        button:hover {
+            opacity: 0.5;
         }
     </style>
 </head>
 <body>
-    <div>23:45</div>
+    <div id="clock" onclick="toggleFullscreen()">23:45</div>
+    
+    <div class="controls top-right">
+        <button onclick="changeSize(2)">+</button>
+        <button onclick="changeSize(-2)">-</button>
+        <button onclick="toggleFullscreen()">⛶</button>
+    </div>
+
+    <div class="controls bottom-left">
+        <label title="Background Color">
+            <input type="color" id="bgInput" oninput="updateColor('bg', this.value)" style="opacity: 0.1; width: 20px; height: 20px; border: none; background: none; cursor: pointer;">
+        </label>
+        <label title="Text Color">
+            <input type="color" id="textInput" oninput="updateColor('text', this.value)" style="opacity: 0.1; width: 20px; height: 20px; border: none; background: none; cursor: pointer;">
+        </label>
+    </div>
+
+    <script>
+        const clock = document.getElementById('clock');
+        const body = document.body;
+        const bgInput = document.getElementById('bgInput');
+        const textInput = document.getElementById('textInput');
+
+        let settings = JSON.parse(localStorage.getItem('clockSettings')) || {
+            size: 48,
+            bg: '#ffffff',
+            text: '#000000'
+        };
+
+        function applySettings() {
+            clock.style.fontSize = settings.size + 'px';
+            body.style.backgroundColor = settings.bg;
+            body.style.color = settings.text;
+            bgInput.value = settings.bg;
+            textInput.value = settings.text;
+            localStorage.setItem('clockSettings', JSON.stringify(settings));
+        }
+
+        function changeSize(delta) {
+            settings.size += delta;
+            applySettings();
+        }
+
+        function updateColor(type, value) {
+            settings[type] = value;
+            applySettings();
+        }
+
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(err => {
+                    console.error(`Error attempting to enable full-screen mode: ${err.message}`);
+                });
+            } else {
+                document.exitFullscreen();
+            }
+        }
+
+        applySettings();
+    </script>
 </body>
 </html>
